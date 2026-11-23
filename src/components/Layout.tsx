@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Phone, Mail, MapPin, Facebook, Youtube, Instagram, Languages, MessageCircle, Send, Lock } from "lucide-react";
+import { Menu, X, Phone, Mail, MapPin, Facebook, Youtube, Instagram, Languages, MessageCircle, Send, Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cld } from "@/lib/cloudinary";
 import { useSchool, useSiteContent } from "@/hooks/useSiteContent";
@@ -116,7 +116,12 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                   {p.label}
                 </Link>
               ))}
-              <Link to="/mandatory-disclosure" className="hover:text-primary hover:underline">
+              {/* CBSE expects this page to be easy to find, so it stands out from the grey contact links */}
+              <Link
+                to="/mandatory-disclosure"
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 {t("nav.disclosure")}
               </Link>
               <span className="font-medium text-primary">
