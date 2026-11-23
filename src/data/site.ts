@@ -221,58 +221,57 @@ export const galleryImages = [
 export const youtubeVideoIds: string[] = [];
 
 // ---------- CBSE Mandatory Public Disclosure (Appendix IX, Affiliation Bye-Laws 2018) ----------
-// The row names follow CBSE's format. Values start empty: the office fills them in the admin panel
-// (Website content > CBSE disclosure). Empty values show as "—" on the website.
+// Taken from the school's "MANDATORY-DISCLOSURE (Updated).pdf" (November 2026). The office can change
+// any row in the admin panel (Website content > CBSE disclosure); saved changes replace these.
+// Document links are the school's Google Drive files, shared as "Anyone with the link".
 const row = (label: string, value = "") => ({ label, value });
-const doc = (title: string) => ({ title, url: "" });
+const doc = (title: string, url = "") => ({ title, url });
+const drive = (id: string) => `https://drive.google.com/file/d/${id}/view`;
 
 export const disclosureGeneral = [
-  row("Name of the school", SCHOOL.name),
+  row("Name of the school", "Brilliant Oriental School"),
   row("Affiliation No.", SCHOOL.affiliationNo),
-  row("School code"),
-  row("Complete address with pin code", SCHOOL.addressLines.join(", ")),
-  row("Principal name"),
-  row("Principal qualification"),
-  row("School email ID", SCHOOL.email),
-  row("Contact details (landline / mobile)", SCHOOL.phoneDisplay),
+  row("Complete address with pin code", "Nibhara, Maswani, Fatehpur – 212601 (Near Private Bus Stop, Pakka Talab)"),
+  row("Principal name & qualification", "Syed Fazalur Rahman Baquiri (M.A., B.Ed.)"),
+  row("School email ID", "info8bos@gmail.com, info@bosfatehpur.in"),
+  row("Contact details", "9565313000, 8081799256"),
 ];
 
 export const disclosureDocuments = [
-  doc("Copies of affiliation / upgradation letter and recent extension of affiliation, if any"),
-  doc("Copies of societies / trust / company registration / renewal certificate, as applicable"),
-  doc("Copy of No Objection Certificate (NOC) issued, if applicable, by the State Govt. / UT"),
-  doc("Copies of recognition certificate under RTE Act, 2009, and its renewal if applicable"),
-  doc("Copy of valid building safety certificate as per the National Building Code"),
-  doc("Copy of valid fire safety certificate issued by the competent authority"),
-  doc("Copy of the DEO certificate submitted by the school for affiliation / upgradation / extension of affiliation, or self certification by school"),
-  doc("Copies of valid water, health and sanitation certificates"),
+  doc("Copies of school recognition certificates", drive("1SJ7GDUCW0qlpfe-M6t1Z74h2mBg3SgT0")),
+  doc("Copy of society / trust registration / renewal certificate, as applicable", drive("1URm8Xv7zoRH8MlbUp6B_Bmp4Xc0s_cEk")),
+  doc("Copy of land certificate", drive("1-sxBJvBk2qX5emRNHcqO9aBxfcql1Tdn")),
+  doc("Copy of valid building safety certificate as per the National Building Code", drive("1WrloWwZqA4xUAB-O2vqBCqd-cJSOi0dg")),
+  doc("Copy of valid fire safety certificate issued by the competent authority", drive("1UQi_zetzJEDaZjHEbnzEL6Zz3EzTH5xa")),
+  doc("Copy of recognition certificate under RTE Act 2009, and its renewal if applicable", drive("1RnkEfngXkamLHbUb0EWPnNIiW9n0IdZD")),
+  doc("Copies of valid water, health and sanitation certificates", drive("1dktBMkxMo2-o0rhjhtzgbi0DuV3sKk8t")),
+  doc("Copy of self certification by school as per prescribed format issued from CBSE", drive("1TSlVJhRiN9knib4Qj2XiLpRiMMOQOi43")),
 ];
 
 export const disclosureAcademics = [
-  doc("Fee structure of the school"),
-  doc("Annual academic calendar"),
-  doc("List of School Management Committee (SMC)"),
-  doc("List of Parents Teachers Association (PTA) members"),
-  doc("Last three-year result of the board examination as per applicability"),
+  doc("Fee structure of the school", drive("19vNpC8V83A__duP0LgZn9oAB0ciLt_8x")),
+  doc("Annual academic calendar", drive("1dlsQYOk7CTueNqvAGIlDwrB5UZ96o3xa")),
+  doc("List of School Management Committee (SMC)", drive("13XuqRidCmaKgmhywEtLAFok864xZ8ECo")),
+  doc("Parents Teachers Association (PTA) members", drive("1pWdFja4eEMe16DnpgEWNKitdOdy1YQla")),
 ];
 
 export const disclosureStaff = [
-  row("Principal"),
-  row("Total no. of teachers"),
-  row("PGT"),
-  row("TGT"),
-  row("PRT"),
-  row("Teachers section ratio"),
-  row("Details of special educator"),
-  row("Details of counsellor and wellness teacher"),
+  row("Principal", "Mr. Syed Fazalur Rahman Baquiri"),
+  row("Total no. of teachers (PGT)", "13"),
+  row("Total no. of teachers (TGT)", "16"),
+  row("Total no. of teachers (PRT)", "9"),
+  row("Total no. of teachers (NTT)", "5"),
+  row("Teachers section ratio", "1.15"),
+  row("Details of special educator", "Vineeta Gupta"),
+  row("Details of counsellor and wellness teacher", "Syed Tahir Hasan"),
 ];
 
 export const disclosureInfrastructure = [
-  row("Total campus area of the school (in square metres)"),
-  row("No. and size of the classrooms (in square metres)"),
-  row("No. and size of laboratories including computer labs (in square metres)"),
-  row("Internet facility (Y / N)"),
-  row("No. of girls' toilets"),
-  row("No. of boys' toilets"),
-  row("Link of YouTube video of the inspection of school covering the infrastructure of the school"),
+  row("Total campus area of the school (in square metres)", "4483 sq. m"),
+  row("No. and size of the classrooms (in square metres)", "32 & 48 sq. m"),
+  row("No. and size of laboratories including computer labs (in square metres)", "6 & 57 sq. m"),
+  row("Internet facility", "Yes"),
+  row("No. of girls' toilets", "20"),
+  row("No. of boys' toilets", "14"),
+  row("Link of YouTube video of the inspection of school covering the infrastructure of the school", "https://youtu.be/7kjePVpbWng"),
 ];
