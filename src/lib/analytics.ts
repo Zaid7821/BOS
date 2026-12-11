@@ -31,6 +31,9 @@ let started = false;
 /** Sets up GA once. Safe to call more than once; does nothing when analytics is off. */
 export const initAnalytics = () => {
   if (started || typeof window === "undefined") return;
+  // Opened straight on the admin panel: don't start yet (Google's tag would count the page on load).
+  // trackPageView starts it once a public page is shown.
+  if (enabled && isAdminPage()) return;
   started = true;
   if (debug) console.info(`[analytics] ${enabled ? `on (${GA_ID})` : "off (no ID or running locally): events are only printed here"}`);
   if (!enabled) return;
@@ -42,8 +45,10 @@ export const initAnalytics = () => {
     window.dataLayer!.push(arguments);
   };
   window.gtag("js", new Date());
-  // Page views are sent by trackPageView on every route change (this is a single-page app).
-  window.gtag("config", GA_ID, { send_page_view: false });
+  // Google's tag sends the first page view by itself when it loads (it ignored send_page_view: false
+  // on the live site, which doubled the first view), so it is left to do that. trackPageView sends
+  // the page views for later route changes.
+  window.gtag("config", GA_ID);
 
   // Calls made before the script arrives wait in dataLayer, so loading late loses nothing.
   const load = () => {
@@ -64,9 +69,18 @@ export const trackEvent = (name: string, params: Params = {}) => {
   if (enabled) window.gtag?.("event", name, params);
 };
 
+// The first public page of a visit is counted by Google's tag itself (see initAnalytics).
+let firstViewPending = true;
+
 /** Sends a page view for the current address. Called on every route change. */
 export const trackPageView = () => {
   if (typeof window === "undefined" || isAdminPage()) return;
+  if (!started) initAnalytics(); // the visit began on /admin
+  if (firstViewPending) {
+    firstViewPending = false;
+    if (debug) console.info("[analytics] page_view (first page: sent automatically by Google's tag)", { page_path: window.location.pathname });
+    return;
+  }
   trackEvent("page_view", {
     page_location: window.location.href,
     page_path: window.location.pathname,
