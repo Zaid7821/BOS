@@ -1,7 +1,7 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Phone, Mail, MapPin, Facebook, Youtube, Instagram, Languages, MessageCircle, Send, Lock, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Menu, X, Phone, Mail, MapPin, Facebook, Youtube, Instagram, Languages, MessageCircle, Send, Lock, ShieldCheck, ChevronDown, ArrowUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { cld } from "@/lib/cloudinary";
 import { useSchool, useSiteContent } from "@/hooks/useSiteContent";
 import { pageTitle, usePublishedPages } from "@/hooks/useCustomPages";
@@ -37,6 +37,115 @@ const useScrollOnNavigate = () => {
   }, [pathname, hash]);
 };
 
+/**
+ * Sections that start below the first screen fade up as they scroll into view. Sections already on
+ * screen are left alone (no flicker on load), and nothing moves for reduced-motion visitors.
+ * Mark a section with data-no-reveal to skip it.
+ */
+const useRevealOnScroll = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const sections = [...document.querySelectorAll<HTMLElement>("#main section:not([data-no-reveal])")].filter(
+      // only top-level sections, and only those below the first screen
+      (el) => !el.parentElement?.closest("#main section") && el.getBoundingClientRect().top > window.innerHeight,
+    );
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("reveal-in");
+          observer.unobserve(entry.target);
+        }),
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    sections.forEach((el) => {
+      el.classList.add("reveal");
+      observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [pathname]);
+};
+
+/**
+ * Photos still loading fade in when they arrive, instead of popping in. Only images that are not yet
+ * loaded are touched (never hide an image that is already showing); off for reduced-motion visitors.
+ */
+const useFadeInImages = () => {
+  useEffect(() => {
+    const main = document.getElementById("main");
+    if (!main || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const prepare = (img: HTMLImageElement) => {
+      if (img.complete || img.dataset.fade) return;
+      img.dataset.fade = "1";
+      img.classList.add("img-fade");
+      const show = () => img.classList.add("img-in");
+      img.addEventListener("load", show, { once: true });
+      img.addEventListener("error", show, { once: true });
+    };
+    main.querySelectorAll("img").forEach(prepare);
+    // Photos that appear later (gallery, notices, slider…)
+    const observer = new MutationObserver((records) =>
+      records.forEach((r) =>
+        r.addedNodes.forEach((n) => {
+          if (n instanceof HTMLImageElement) prepare(n);
+          else if (n instanceof HTMLElement) n.querySelectorAll("img").forEach(prepare);
+        }),
+      ),
+    );
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+};
+
+/** Round "back to top" button, shown once the visitor has scrolled well down a long page. */
+const BackToTop = () => {
+  const { t } = useLanguage();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 900);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (!show) return null;
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" })}
+      aria-label={t("cta.backToTop")}
+      title={t("cta.backToTop")}
+      // Phones: above the Call / WhatsApp / Apply bar. Computers: above the floating Apply button.
+      className="fixed right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-primary/20 bg-background/95 text-primary shadow-school-md backdrop-blur transition hover:bg-primary hover:text-primary-foreground bottom-[calc(5rem+env(safe-area-inset-bottom))] md:right-6 md:bottom-24"
+    >
+      <ArrowUp className="h-5 w-5" aria-hidden="true" />
+    </button>
+  );
+};
+
+/** A footer column: always open on computers, a tap-to-open section on phones (keeps the footer short). */
+const FooterSection = ({ title, children }: { title: string; children: React.ReactNode }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-primary-foreground/15 md:border-0">
+      <h2 className="hidden md:block text-lg font-semibold mb-4">{title}</h2>
+      <h2 className="md:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="flex min-h-12 w-full items-center justify-between py-3 text-left text-lg font-semibold"
+        >
+          {title}
+          <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
+      </h2>
+      <div className={`${open ? "block" : "hidden"} pb-4 md:block md:pb-0`}>{children}</div>
+    </div>
+  );
+};
+
 const LanguageToggle = ({ className = "" }: { className?: string }) => {
   const { lang, setLang, t } = useLanguage();
   return (
@@ -63,6 +172,19 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
   const { lang, t } = useLanguage();
   useScrollOnNavigate();
+  useRevealOnScroll();
+  useFadeInImages();
+  // Keep --header-h (the sticky header's height) up to date, so things can stick just below it.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || !("ResizeObserver" in window)) return;
+    const set = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
+    set();
+    const observer = new ResizeObserver(set);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const { pathname } = useLocation();
   const { logo, hasCustomLogo, stages } = useSiteContent();
   // Pages staff made in Admin > Pages: "menu" ones go in the phone menu and top bar; all linked ones in the footer.
@@ -101,7 +223,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       </a>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b border-border shadow-school-sm">
+      <header ref={headerRef} className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b border-border shadow-school-sm">
         {/* Top contact bar */}
         <div className="hidden md:block border-b border-border/50 text-sm text-muted-foreground">
           <div className="container mx-auto px-4 flex items-center justify-between py-2">
@@ -243,9 +365,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       {/* Footer */}
       <footer className="bg-primary text-primary-foreground mt-12 md:mt-16">
         <div className="container mx-auto px-4 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
             {/* School Info */}
-            <div>
+            <div className="pb-4 md:pb-0">
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-12 w-12 shrink-0 rounded bg-white flex items-center justify-center overflow-hidden">
                   {logo && <img src={cld(logo, 80)} alt="" className="h-10 w-10 object-contain" loading="lazy" />}
@@ -275,26 +397,24 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             </div>
 
             {/* Quick Links */}
-            <div>
-              <h2 className="text-lg font-semibold mb-4">{t("footer.quickLinks")}</h2>
-              <ul className="space-y-2">
+            <FooterSection title={t("footer.quickLinks")}>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-1 md:gap-y-2">
                 {[
                   ...navItems.slice(1).map((item) => ({ to: item.to, label: t(item.key) })),
                   { to: "/mandatory-disclosure", label: t("nav.disclosure") },
                   ...footerPages,
                 ].map((item) => (
                   <li key={item.to}>
-                    <Link to={item.to} className="text-sm text-primary-foreground/80 hover:text-primary-foreground hover:underline">
+                    <Link to={item.to} className="block py-1.5 text-sm text-primary-foreground/80 hover:text-primary-foreground hover:underline md:inline md:py-0">
                       {item.label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </FooterSection>
 
             {/* Academics */}
-            <div>
-              <h2 className="text-lg font-semibold mb-4">{t("footer.academics")}</h2>
+            <FooterSection title={t("footer.academics")}>
               <ul className="space-y-2 text-sm text-primary-foreground/80">
                 {stages.map((s) => (
                   <li key={s.level}>
@@ -302,10 +422,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </FooterSection>
 
             {/* Connect */}
-            <div>
+            <div className="pt-4 md:pt-0">
               <h2 className="text-lg font-semibold mb-4">{t("footer.connect")}</h2>
               <div className="flex gap-3">
                 {[
@@ -349,6 +469,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       </footer>
 
       <WhatsAppButton />
+      <BackToTop />
 
       {/* Mobile action bar: most visitors are on phones, so keep call / WhatsApp / apply one tap away. */}
       <div className="md:hidden fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-border/70 bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">

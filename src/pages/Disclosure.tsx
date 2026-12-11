@@ -1,5 +1,5 @@
 import Layout from "@/components/Layout";
-import { Badge } from "@/components/ui/badge";
+import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { FileText } from "lucide-react";
 import { useSchool, useSiteContent, type BoardResult, type DisclosureDoc, type DisclosureRow } from "@/hooks/useSiteContent";
@@ -185,13 +185,7 @@ const Disclosure = () => {
   return (
     <Layout>
       <div className="space-y-10 md:space-y-14">
-        <section className="bg-gradient-subtle py-10 md:py-16">
-          <div className="container mx-auto px-4 text-center">
-            <Badge variant="secondary" className="mb-6">CBSE {t("header.affiliationNo")} {school.affiliationNo}</Badge>
-            <h1 className="text-3xl md:text-5xl font-bold text-primary mb-4 md:mb-6">{t("disclosure.title")}</h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">{t("disclosure.intro")}</p>
-          </div>
-        </section>
+        <PageHeader badge={`CBSE ${t("header.affiliationNo")} ${school.affiliationNo}`} title={t("disclosure.title")} crumb={t("nav.disclosure")} intro={t("disclosure.intro")} />
 
         <div className="container mx-auto px-4 max-w-5xl space-y-10 md:space-y-14">
           <section>

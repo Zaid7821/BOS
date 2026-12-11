@@ -1,4 +1,5 @@
 import Layout from "@/components/Layout";
+import PageHeader from "@/components/PageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalendarDays } from "lucide-react";
@@ -15,15 +16,7 @@ const Academics = () => {
   return (
     <Layout>
       <div className="space-y-12 md:space-y-16">
-        <section className="bg-gradient-subtle py-10 md:py-16">
-          <div className="container mx-auto px-4 text-center">
-            <Badge variant="secondary" className="mb-6">{t("academics.badge")}</Badge>
-            <h1 className="text-3xl md:text-5xl font-bold text-primary mb-4 md:mb-6">{t("academics.title")}</h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-              {t("academics.intro", { affiliationNo: school.affiliationNo })}
-            </p>
-          </div>
-        </section>
+        <PageHeader badge={t("academics.badge")} title={t("academics.title")} crumb={t("nav.academics")} intro={t("academics.intro", { affiliationNo: school.affiliationNo })} />
 
         {/* Stages */}
         <section className="container mx-auto px-4">

@@ -102,6 +102,8 @@ export const trackLinkClicks = () => {
       if (!href) return;
       const where = { page_path: window.location.pathname };
       if (href.startsWith("tel:")) trackEvent("click_call", where);
+      // wa.me/?text=… (no number) is "Share on WhatsApp", not a message to the school
+      else if (/^https:\/\/wa\.me\/\?text=/.test(href)) trackEvent("share_whatsapp", where);
       else if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) trackEvent("click_whatsapp", where);
       else if (href.startsWith("mailto:")) trackEvent("click_email", where);
       else if (/\.pdf($|\?)|drive\.google\.com|docs\.google\.com|res\.cloudinary\.com\/.+\/raw\//i.test(href)) {

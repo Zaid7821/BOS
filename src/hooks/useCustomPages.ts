@@ -14,7 +14,9 @@ export type PageBlock =
   | { type: "document"; url: string; label?: string; labelHi?: string }
   | { type: "button"; url: string; label: string; labelHi?: string }
   | { type: "video"; url: string }
-  | { type: "table"; rows: string[][] };
+  | { type: "table"; rows: string[][] }
+  | { type: "list"; items: string[]; itemsHi?: string[] }
+  | { type: "gallery"; images: string[] };
 
 /** "footer" = footer links; "menu" = phone menu, top bar and footer; "none" = only reachable by its link. */
 export type PagePlacement = "footer" | "menu" | "none";

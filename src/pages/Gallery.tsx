@@ -1,4 +1,5 @@
 import Layout from "@/components/Layout";
+import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
@@ -9,15 +10,18 @@ import "yet-another-react-lightbox/plugins/thumbnails.css";
 import { Youtube } from "lucide-react";
 import { useGallery, useSchool, useSiteContent } from "@/hooks/useSiteContent";
 import { cld, cldSrcSet } from "@/lib/cloudinary";
-import { useLanguage } from "@/lib/i18n";
+import { useLanguage, type TKey } from "@/lib/i18n";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-const label = (c: string) => c.charAt(0).toUpperCase() + c.slice(1);
+const KNOWN_CATEGORIES = ["campus", "academics", "events", "sports", "facilities", "celebrations"];
 
 const Gallery = () => {
   const school = useSchool();
   const { t } = useLanguage();
   usePageTitle(t("nav.gallery"));
+  // Standard categories are translated; ones staff typed themselves are shown as typed.
+  const label = (c: string) =>
+    c === "all" ? t("gallery.all") : KNOWN_CATEGORIES.includes(c) ? t(`gallery.cat.${c}` as TKey) : c.charAt(0).toUpperCase() + c.slice(1);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -26,65 +30,75 @@ const Gallery = () => {
 
   const categories = ["all", ...Array.from(new Set(galleryImages.map((img) => img.category)))];
 
+  const countOf = (c: string) => (c === "all" ? galleryImages.length : galleryImages.filter((img) => img.category === c).length);
   const filteredImages =
     selectedCategory === "all" ? galleryImages : galleryImages.filter((img) => img.category === selectedCategory);
 
   return (
     <Layout>
       <div className="space-y-12 md:space-y-16">
-        <section className="bg-gradient-subtle py-10 md:py-16">
-          <div className="container mx-auto px-4 text-center">
-            <h1 className="text-3xl md:text-5xl font-bold text-primary mb-4 md:mb-6">{t("gallery.title")}</h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">{t("gallery.intro")}</p>
-          </div>
-        </section>
+        <PageHeader title={t("gallery.title")} crumb={t("nav.gallery")} intro={t("gallery.intro")} />
 
         <section className="container mx-auto px-4">
-          {/* Filter chips: one swipeable row on phones, wrapped and centred on larger screens */}
+          {/* Category chips: one swipeable row that stays just under the header while scrolling */}
           <div
-            className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mb-8 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
-            role="group"
-            aria-label="Filter photos"
+            className="sticky z-30 -mx-4 mb-4 bg-background/95 px-4 py-3 backdrop-blur sm:mb-6"
+            style={{ top: "var(--header-h, 0px)" }}
           >
-            {categories.map((c) => (
-              <Button
-                key={c}
-                variant={selectedCategory === c ? "default" : "outline"}
-                className="shrink-0 rounded-full"
-                aria-pressed={selectedCategory === c}
-                onClick={() => setSelectedCategory(c)}
-              >
-                {label(c)}
-              </Button>
-            ))}
+            <div className="no-scrollbar flex gap-2 overflow-x-auto sm:flex-wrap sm:justify-center sm:overflow-visible" role="group" aria-label={t("gallery.filterLabel")}>
+              {categories.map((c) => (
+                <Button
+                  key={c}
+                  variant={selectedCategory === c ? "default" : "outline"}
+                  className="h-10 shrink-0 rounded-full px-4"
+                  aria-pressed={selectedCategory === c}
+                  onClick={() => setSelectedCategory(c)}
+                >
+                  {label(c)}
+                  <span className={`ml-1.5 rounded-full px-1.5 text-xs ${selectedCategory === c ? "bg-white/20" : "bg-muted text-muted-foreground"}`}>
+                    {countOf(c)}
+                  </span>
+                </Button>
+              ))}
+            </div>
           </div>
 
-          {isLoading && <p className="text-center text-muted-foreground">Loading photos…</p>}
           {!isLoading && filteredImages.length === 0 && (
-            <p className="text-center text-muted-foreground">{t("gallery.empty")}</p>
+            <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">{t("gallery.empty")}</p>
           )}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
-            {filteredImages.map((img, index) => (
-              <button
-                key={img.src}
-                type="button"
-                className="group overflow-hidden rounded-lg shadow-school-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                onClick={() => {
-                  setActiveIndex(index);
-                  setLightboxOpen(true);
-                }}
-                aria-label={`Open photo: ${img.alt}`}
-              >
-                <img
-                  src={cld(img.src, 600)}
-                  srcSet={cldSrcSet(img.src, [300, 600])}
-                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                  alt={img.alt}
-                  className="w-full aspect-square sm:aspect-auto sm:h-56 object-cover transition-transform duration-300 group-hover:scale-105"
-                  loading="lazy"
-                />
-              </button>
-            ))}
+          {/* Photo grid: square tiles on phones; on larger screens the first photo is shown big */}
+          <div className="grid grid-cols-2 gap-2 auto-rows-[44vw] sm:gap-3 sm:auto-rows-[200px] md:grid-cols-4">
+            {isLoading &&
+              Array.from({ length: 8 }, (_, i) => <div key={i} aria-hidden className="animate-pulse rounded-xl bg-muted" />)}
+            {filteredImages.map((img, index) => {
+              const featured = index === 0 && filteredImages.length >= 5;
+              return (
+                <button
+                  key={img.src}
+                  type="button"
+                  className={`group relative overflow-hidden rounded-xl bg-muted shadow-school-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${featured ? "md:col-span-2 md:row-span-2" : ""}`}
+                  onClick={() => {
+                    setActiveIndex(index);
+                    setLightboxOpen(true);
+                  }}
+                  aria-label={t("gallery.openPhoto", { name: img.alt })}
+                >
+                  <img
+                    src={cld(img.src, featured ? 1000 : 600)}
+                    srcSet={cldSrcSet(img.src, featured ? [600, 1000] : [300, 600])}
+                    sizes={featured ? "(min-width: 768px) 50vw, 50vw" : "(min-width: 768px) 25vw, 50vw"}
+                    alt=""
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  {img.alt && (
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2.5 pb-2 pt-6 text-left text-xs font-medium text-white sm:text-sm">
+                      {img.alt}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </section>
 

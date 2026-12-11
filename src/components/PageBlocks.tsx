@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ExternalLink, FileText, Info } from "lucide-react";
+import { CheckCircle2, ExternalLink, FileText, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cld, cldSrcSet } from "@/lib/cloudinary";
 import { youtubeId } from "@/hooks/useSiteContent";
@@ -125,6 +125,39 @@ const PageBlockView = ({ block, first }: { block: PageBlock; first: boolean }) =
 
     case "table":
       return block.rows.length ? <BlockTable rows={block.rows} /> : null;
+
+    case "list": {
+      // Hindi points are shown only if staff wrote them; otherwise the English list.
+      const items = lang === "hi" && block.itemsHi?.length ? block.itemsHi : block.items;
+      return (
+        <ul className="space-y-2">
+          {items.map((item, i) => (
+            <li key={i} className="flex items-start gap-3 rounded-lg bg-muted/50 px-3 py-2.5">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span className="leading-relaxed">{item}</span>
+            </li>
+          ))}
+        </ul>
+      );
+    }
+
+    case "gallery":
+      return (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+          {block.images.map((src, i) => (
+            <a
+              key={`${i}-${src}`}
+              href={cld(src, 1600)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block aspect-square overflow-hidden rounded-xl bg-muted shadow-school-sm"
+              aria-label={t("pages.openPhoto", { n: i + 1 })}
+            >
+              <img src={cld(src, 500)} srcSet={cldSrcSet(src, [300, 500])} sizes="(min-width: 640px) 33vw, 50vw" alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+            </a>
+          ))}
+        </div>
+      );
 
     default:
       return null;
