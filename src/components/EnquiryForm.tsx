@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSchool, useSiteContent } from "@/hooks/useSiteContent";
 import { api } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { useLanguage } from "@/lib/i18n";
 
 const empty = { studentName: "", classApplying: "", parentName: "", phone: "", email: "", previousSchool: "", message: "" };
@@ -32,7 +33,11 @@ const EnquiryForm = () => {
     setSending(true);
     setStatus({});
     const res = await api("/api/enquiry", { method: "POST", body: JSON.stringify(form) });
-    if (res.success) setForm(empty);
+    if (res.success) {
+      // The main goal of the website (a GA4 "lead"); only the class is sent, never the family's details.
+      trackEvent("generate_lead", { form: "admission_enquiry", class_applying: form.classApplying });
+      setForm(empty);
+    }
     setStatus({
       success: res.success,
       message: res.message ?? (res.success ? "Enquiry received." : `Could not send. Please call ${school.phoneDisplay}.`),

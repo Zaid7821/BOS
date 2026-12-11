@@ -11,6 +11,7 @@ import LatestNotices from "@/components/home/LatestNotices";
 import { useSchool } from "@/hooks/useSiteContent";
 import { cld, cldSrcSet } from "@/lib/cloudinary";
 import { useLanguage } from "@/lib/i18n";
+import { trackEvent } from "@/lib/analytics";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 const Home = () => {
@@ -115,7 +116,10 @@ const Home = () => {
             <h2 className="text-2xl md:text-4xl font-bold mb-4">{t("home.ctaTitle")}</h2>
             <p className="text-base md:text-lg text-primary-foreground/90 max-w-2xl mx-auto mb-8">{t("home.ctaText")}</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" variant="secondary" className="text-base px-8" onClick={() => navigate("/admissions#enquiry")}>
+              <Button size="lg" variant="secondary" className="text-base px-8" onClick={() => {
+                trackEvent("click_apply", { button_location: "home_bottom_box", page_path: "/" });
+                navigate("/admissions#enquiry");
+              }}>
                 {t("cta.enquire")}
               </Button>
               <Button size="lg" variant="outline" className="bg-transparent text-primary-foreground border-primary-foreground/60 hover:bg-primary-foreground hover:text-primary text-base px-8" asChild>

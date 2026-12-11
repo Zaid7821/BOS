@@ -4,6 +4,7 @@
 #
 # Backend URL: set it on GitHub at Settings > Secrets and variables > Actions > Variables
 # as VITE_API_BASE_URL (e.g. https://api.bosfatehpur.in). It is public, not a secret.
+# Google Analytics: add VITE_GA_MEASUREMENT_ID (e.g. G-XXXXXXXXXX) the same way; leave it unset to turn it off.
 name: Deploy build
 
 on:
@@ -32,6 +33,7 @@ jobs:
       - run: npm run check
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
       - name: Push dist/ to the deploy branch
         working-directory: dist
         env:

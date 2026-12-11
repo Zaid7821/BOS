@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { initAnalytics, trackLinkClicks, trackPageView } from "@/lib/analytics";
 import { LanguageProvider } from "@/lib/i18n";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
@@ -41,12 +42,27 @@ if (typeof window !== "undefined") {
   }
 }
 
+// Google Analytics (off unless VITE_GA_MEASUREMENT_ID is set; see src/lib/analytics.ts).
+initAnalytics();
+trackLinkClicks();
+
+/** Sends a page view whenever the address changes. Waits a moment so the new page has set its title. */
+const PageViewTracker = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const id = window.setTimeout(trackPageView, 500);
+    return () => window.clearTimeout(id);
+  }, [pathname]);
+  return null;
+};
+
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
       <BrowserRouter>
+        <PageViewTracker />
         <Suspense fallback={<div className="min-h-screen" />}>
           <Routes>
             <Route path="/" element={<Home />} />

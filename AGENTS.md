@@ -115,6 +115,7 @@ Frontend (build time):
 | Variable | Purpose |
 |---|---|
 | `VITE_API_BASE_URL` | Backend URL in production, e.g. `https://api.bosfatehpur.in`. Leave empty locally. |
+| `VITE_GA_MEASUREMENT_ID` | Google Analytics 4 ID, e.g. `G-XXXXXXXXXX` (public). Set as a GitHub Actions variable for the deploy build; empty = analytics off. Never active on localhost. Tracking code lives in `src/lib/analytics.ts`; never send personal details in events, and `/admin` is not tracked. |
 
 When pasting values into a hosting dashboard, make sure there is **no trailing newline or space**.
 

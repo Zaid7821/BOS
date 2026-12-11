@@ -7,6 +7,7 @@ import { useSchool, useSiteContent } from "@/hooks/useSiteContent";
 import { pageTitle, usePublishedPages } from "@/hooks/useCustomPages";
 
 import { useLanguage, type TKey } from "@/lib/i18n";
+import { trackEvent } from "@/lib/analytics";
 import NoticeTicker from "./NoticeTicker";
 import WhatsAppButton from "./WhatsAppButton";
 
@@ -43,7 +44,11 @@ const LanguageToggle = ({ className = "" }: { className?: string }) => {
       variant="outline"
       size="sm"
       className={className}
-      onClick={() => setLang(lang === "en" ? "hi" : "en")}
+      onClick={() => {
+        const next = lang === "en" ? "hi" : "en";
+        trackEvent("language_switch", { language: next });
+        setLang(next);
+      }}
       aria-label={t("lang.switchLabel")}
     >
       <Languages className="h-4 w-4 mr-1.5" aria-hidden="true" />
@@ -76,7 +81,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   }, [logo, hasCustomLogo]);
 
   const schoolName = lang === "hi" ? school.nameHi : school.name;
-  const goApply = () => navigate("/admissions#enquiry");
+  /** Opens the enquiry form; `where` records which Apply button was tapped (for Google Analytics). */
+  const goApply = (where: string) => {
+    trackEvent("click_apply", { button_location: where, page_path: pathname });
+    navigate("/admissions#enquiry");
+  };
   const whatsappHref = `https://wa.me/${school.whatsapp}?text=${encodeURIComponent(t("whatsapp.message"))}`;
 
   // Close the mobile menu whenever the page changes (including back/forward).
@@ -166,7 +175,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 </NavLink>
               ))}
               <LanguageToggle />
-              <Button variant="hero" size="sm" onClick={goApply}>
+              <Button variant="hero" size="sm" onClick={() => goApply("header")}>
                 {t("cta.apply")}
               </Button>
             </nav>
@@ -212,7 +221,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 ))}
               </div>
               <div className="mt-3 flex flex-wrap gap-2 px-3">
-                <Button variant="hero" size="sm" onClick={() => { setIsMobileMenuOpen(false); goApply(); }}>
+                <Button variant="hero" size="sm" onClick={() => { setIsMobileMenuOpen(false); goApply("phone_menu"); }}>
                   {t("cta.apply")}
                 </Button>
                 <Button variant="outline" size="sm" asChild>
@@ -316,7 +325,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                   </a>
                 ))}
               </div>
-              <Button variant="secondary" size="sm" className="mt-6" onClick={goApply}>
+              <Button variant="secondary" size="sm" className="mt-6" onClick={() => goApply("footer")}>
                 {t("cta.apply")}
               </Button>
             </div>
@@ -356,7 +365,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           {t("cta.whatsapp")}
         </a>
-        <button type="button" onClick={goApply} className="flex h-16 items-center justify-center p-2">
+        <button type="button" onClick={() => goApply("bottom_bar")} className="flex h-16 items-center justify-center p-2">
           <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-xl bg-secondary text-xs font-bold text-secondary-foreground shadow-sm transition-transform active:scale-95">
             <Send className="h-5 w-5" aria-hidden="true" />
             {t("cta.apply")}
@@ -369,7 +378,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       <Button
         variant="hero"
         className="fixed bottom-6 right-6 z-50 rounded-full shadow-lg px-6 py-3 text-base hidden md:flex"
-        onClick={goApply}
+        onClick={() => goApply("floating_button")}
       >
         {t("cta.apply")}
       </Button>

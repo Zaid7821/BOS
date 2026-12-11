@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useSchool } from "@/hooks/useSiteContent";
 import { api } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { useLanguage } from "@/lib/i18n";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -40,7 +41,10 @@ const Contact = () => {
     setIsSubmitting(true);
     setStatus({});
     const res = await api("/api/contact", { method: "POST", body: JSON.stringify(form) });
-    if (res.success) setForm(emptyForm);
+    if (res.success) {
+      trackEvent("contact_form_submit", { subject: form.subject });
+      setForm(emptyForm);
+    }
     setStatus({ success: res.success, message: res.message });
     setIsSubmitting(false);
   };

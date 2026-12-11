@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DEFAULT_HERO, useGallery, useSchool, useSiteContent } from "@/hooks/useSiteContent";
 import { cld, cldSrcSet } from "@/lib/cloudinary";
 import { useLanguage } from "@/lib/i18n";
+import { trackEvent } from "@/lib/analytics";
 
 const MAX_AUTO_SLIDES = 5; // when the office hasn't chosen slider photos
 const MAX_CHOSEN_SLIDES = 10;
@@ -117,7 +118,10 @@ const HeroSlider = () => {
 
           <div className="pointer-events-auto mt-4 flex items-center justify-between gap-3 md:mt-8 md:flex-col md:justify-center">
             <div className="flex gap-3">
-              <Button className="h-11 rounded-full bg-secondary px-5 text-[15px] font-semibold text-secondary-foreground shadow-lg hover:bg-secondary-light md:h-12 md:px-8 md:text-base" onClick={() => navigate("/admissions#enquiry")}>
+              <Button className="h-11 rounded-full bg-secondary px-5 text-[15px] font-semibold text-secondary-foreground shadow-lg hover:bg-secondary-light md:h-12 md:px-8 md:text-base" onClick={() => {
+                  trackEvent("click_apply", { button_location: "home_hero", page_path: "/" });
+                  navigate("/admissions#enquiry");
+                }}>
                 {t("cta.enquire")}
                 <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
               </Button>
