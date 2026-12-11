@@ -1,6 +1,6 @@
 import Layout from "@/components/Layout";
+import PageHeader from "@/components/PageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Award, BookOpen, Users, ShieldCheck } from "lucide-react";
 import StatsCounter from "@/components/StatsCounter";
 import SampleTag from "@/components/SampleTag";
@@ -22,13 +22,7 @@ const About = () => {
     <Layout>
       <div className="space-y-12 md:space-y-16">
         {/* Hero */}
-        <section className="bg-gradient-subtle py-10 md:py-16">
-          <div className="container mx-auto px-4 text-center">
-            <Badge variant="secondary" className="mb-6">{t("about.badge")}</Badge>
-            <h1 className="text-3xl md:text-5xl font-bold text-primary mb-4 md:mb-6">{t("about.title", vars)}</h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">{t("about.intro", vars)}</p>
-          </div>
-        </section>
+        <PageHeader badge={t("about.badge")} title={t("about.title", vars)} crumb={t("nav.about")} intro={t("about.intro", vars)} />
 
         {/* History + affiliation */}
         <section className="container mx-auto px-4">
@@ -65,9 +59,9 @@ const About = () => {
         </section>
 
         {/* Mission, Vision, Values */}
-        <section className="bg-gradient-primary py-16 text-primary-foreground">
+        <section className="bg-gradient-primary py-10 md:py-16 text-primary-foreground">
           <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-3">
               <Card className="bg-white/10 border-white/20 text-primary-foreground">
                 <CardHeader className="text-center">
                   <BookOpen className="h-12 w-12 mx-auto mb-4 text-secondary" aria-hidden="true" />
@@ -104,24 +98,25 @@ const About = () => {
         {/* Staff */}
         {staffList.length > 0 && (
           <section className="container mx-auto px-4">
-            <div className="text-center mb-8 md:mb-12">
+            <div className="text-center mb-6 md:mb-12">
               <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">{t("about.staffTitle")}</h2>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Two per row on phones, so the whole team fits in a short scroll */}
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
               {staffList.map((member, index) => (
-                <Card key={index} className="shadow-school-sm border-primary/10 text-center">
-                  <CardHeader>
-                    <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground text-2xl font-bold">
+                <Card key={index} className="rounded-2xl shadow-school-sm border-primary/10 text-center">
+                  <CardHeader className="p-4 md:p-6">
+                    <div className="w-16 h-16 md:w-20 md:h-20 mx-auto mb-3 rounded-full bg-gradient-primary ring-4 ring-secondary/40 flex items-center justify-center text-primary-foreground text-xl md:text-2xl font-bold">
                       {member.name.replace(/^(Mr|Mrs|Ms|Dr)\.?\s+/i, "").split(" ").map((n) => n[0]).join("").slice(0, 2)}
                     </div>
-                    <CardTitle className="text-lg text-primary">
+                    <CardTitle className="text-base md:text-lg leading-tight text-primary">
                       {member.name} <SampleTag show={member.isSample} />
                     </CardTitle>
-                    <CardDescription className="text-secondary font-medium">{member.position}</CardDescription>
+                    <CardDescription className="text-sm font-medium text-amber-700">{member.position}</CardDescription>
                   </CardHeader>
                   {member.qualification && (
-                    <CardContent>
-                      <p className="text-sm text-muted-foreground">{member.qualification}</p>
+                    <CardContent className="px-4 pb-4 pt-0 md:px-6 md:pb-6">
+                      <p className="text-xs md:text-sm text-muted-foreground">{member.qualification}</p>
                     </CardContent>
                   )}
                 </Card>

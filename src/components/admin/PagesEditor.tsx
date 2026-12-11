@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlignLeft, ArrowDown, ArrowLeft, ArrowUp, ExternalLink, Eye, FileText, Heading, Image as ImageIcon,
-  Info, Link2, Pencil, Plus, Table, Trash2, Upload, Youtube,
+  Images, Info, Link2, List, Pencil, Plus, Table, Trash2, Upload, X, Youtube,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,8 @@ const BLOCK_TYPES: { type: PageBlock["type"]; label: string; icon: typeof Headin
   { type: "video", label: "YouTube video", icon: Youtube, hint: "Paste the link from YouTube's Share button." },
   { type: "table", label: "Table", icon: Table, hint: "Rows and columns, e.g. a timetable or book list." },
   { type: "notice", label: "Notice box", icon: Info, hint: "Highlighted text for important information." },
+  { type: "list", label: "Bullet list", icon: List, hint: "Points with ticks, e.g. rules or things to bring. One point per line." },
+  { type: "gallery", label: "Photo grid", icon: Images, hint: "Several photos together, e.g. from an event. You can select many at once." },
 ];
 const blockInfo = (type: string) => BLOCK_TYPES.find((b) => b.type === type)!;
 
@@ -48,8 +50,13 @@ const newId = () => `b${++nextId}`;
 const slugify = (text: string) =>
   text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 
+// Lists and photo grids are edited as text, one item per line.
+const lines = (text?: string) => (text ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+
 const toEdit = (b: PageBlock): EditBlock => {
   if (b.type === "table") return { type: "table", _id: newId(), table: b.rows.map((r) => r.join(" | ")).join("\n") };
+  if (b.type === "list") return { type: "list", _id: newId(), items: b.items.join("\n"), itemsHi: (b.itemsHi ?? []).join("\n") };
+  if (b.type === "gallery") return { type: "gallery", _id: newId(), images: b.images.join("\n") };
   return { ...(b as Record<string, string>), type: b.type, _id: newId() };
 };
 
@@ -58,6 +65,8 @@ const fromEdit = ({ _id, ...b }: EditBlock): PageBlock => {
     const rows = (b.table ?? "").split("\n").map((line) => line.split("|").map((c) => c.trim())).filter((r) => r.some(Boolean));
     return { type: "table", rows };
   }
+  if (b.type === "list") return { type: "list", items: lines(b.items), itemsHi: lines(b.itemsHi) };
+  if (b.type === "gallery") return { type: "gallery", images: lines(b.images) };
   // Drop empty optional fields so saved pages stay tidy.
   return Object.fromEntries(Object.entries(b).filter(([, v]) => v.trim() !== "")) as PageBlock;
 };
@@ -98,13 +107,30 @@ const BlockFields = ({ block, set, token, onError }: { block: EditBlock; set: (k
     setUploading(false);
   };
 
+  // Photo grid: upload several photos one after another, adding each to the end.
+  const uploadMany = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setUploading(true);
+    const urls = lines(block.images);
+    for (const file of Array.from(files)) {
+      try {
+        urls.push((await uploadImage(file, token)).url);
+        set("images", urls.join("\n"));
+      } catch (err) {
+        onError(err instanceof Error ? err.message : "Upload failed.");
+        break;
+      }
+    }
+    setUploading(false);
+  };
+
   // An English box and an optional Hindi box side by side (stacked on phones).
   const bilingual = (key: string, label: string, long = false) => {
     const Field = long ? Textarea : Input;
     return (
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor={id(key)}>{label} (English){key === "text" || (block.type === "button" && key === "label") ? " *" : ""}</Label>
+          <Label htmlFor={id(key)}>{label} (English){key === "text" || key === "items" || (block.type === "button" && key === "label") ? " *" : ""}</Label>
           <Field id={id(key)} value={block[key] ?? ""} onChange={(e) => set(key, e.target.value)} {...(long ? { rows: 4 } : {})} />
         </div>
         <div className="space-y-1.5">
@@ -168,6 +194,47 @@ const BlockFields = ({ block, set, token, onError }: { block: EditBlock; set: (k
       );
     case "video":
       return urlField("YouTube link");
+    case "list":
+      return (
+        <div className="space-y-2">
+          {bilingual("items", "Points, one per line", true)}
+          <p className="text-xs text-muted-foreground">Press Enter after each point. Leave the Hindi box empty to show the English points to everyone.</p>
+        </div>
+      );
+    case "gallery": {
+      const images = lines(block.images);
+      const remove = (i: number) => set("images", images.filter((_, j) => j !== i).join("\n"));
+      return (
+        <div className="space-y-3">
+          {images.length > 0 && (
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+              {images.map((src, i) => (
+                <li key={`${i}-${src}`} className="relative aspect-square overflow-hidden rounded-lg bg-muted">
+                  <img src={cld(src, 200)} alt="" className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => remove(i)}
+                    aria-label={`Remove photo ${i + 1}`}
+                    className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-red-600"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button type="button" variant="outline" className="h-11" asChild disabled={uploading}>
+            <label className="cursor-pointer">
+              <Upload className="h-4 w-4 mr-2" aria-hidden="true" />
+              {images.length ? "Add more photos" : "Upload photos"}
+              <input type="file" accept="image/*" multiple className="sr-only" disabled={uploading} onChange={(e) => { uploadMany(e.target.files); e.target.value = ""; }} />
+            </label>
+          </Button>
+          {uploading && <p className="text-xs text-muted-foreground">Uploading… please wait until all photos appear.</p>}
+          <p className="text-xs text-muted-foreground">Up to 30 photos. Tap ✕ to remove one.</p>
+        </div>
+      );
+    }
     case "table":
       return (
         <div className="space-y-1.5">

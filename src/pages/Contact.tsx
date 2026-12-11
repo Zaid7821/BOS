@@ -1,6 +1,6 @@
 import Layout from "@/components/Layout";
+import PageHeader from "@/components/PageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,47 +52,42 @@ const Contact = () => {
   return (
     <Layout>
       <div className="space-y-12 md:space-y-16">
-        <section className="bg-gradient-subtle py-10 md:py-16">
-          <div className="container mx-auto px-4 text-center">
-            <Badge variant="secondary" className="mb-6">{t("contact.badge")}</Badge>
-            <h1 className="text-3xl md:text-5xl font-bold text-primary mb-4 md:mb-6">{t("contact.title")}</h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">{t("contact.intro")}</p>
-          </div>
-        </section>
+        <PageHeader badge={t("contact.badge")} title={t("contact.title")} crumb={t("nav.contact")} intro={t("contact.intro")} />
 
         {/* Quick actions + details */}
         <section className="container mx-auto px-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-            <Button variant="hero" size="lg" className="h-auto py-4 text-base" asChild>
-              <a href={`tel:${school.phone}`}>
-                <Phone className="h-5 w-5 mr-2" aria-hidden="true" />
-                {t("cta.call")}
+          {/* One-tap actions: three app-style tiles in a row, even on small phones */}
+          <div className="mb-8 grid grid-cols-3 gap-2 sm:gap-4 md:mb-10">
+            {[
+              { href: `tel:${school.phone}`, label: t("cta.call"), Icon: Phone, color: "bg-primary text-primary-foreground", external: false },
+              { href: whatsappHref, label: t("cta.whatsapp"), Icon: MessageCircle, color: "bg-[#25D366] text-white", external: true },
+              { href: `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`, label: t("cta.directions"), Icon: Navigation, color: "bg-secondary text-secondary-foreground", external: true },
+            ].map(({ href, label, Icon, color, external }) => (
+              <a
+                key={label}
+                href={href}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="flex min-h-[96px] flex-col items-center justify-center gap-2 rounded-2xl border border-primary/10 bg-card p-3 text-center shadow-school-sm transition hover:shadow-school-md active:scale-95"
+              >
+                <span className={`flex h-11 w-11 items-center justify-center rounded-full ${color}`}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="text-[13px] font-semibold leading-tight sm:text-base">{label}</span>
               </a>
-            </Button>
-            <Button size="lg" className="h-auto py-4 text-base bg-[#25D366] hover:bg-[#1ebe5b] text-white" asChild>
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="h-5 w-5 mr-2" aria-hidden="true" />
-                {t("cta.whatsapp")}
-              </a>
-            </Button>
-            <Button variant="outline" size="lg" className="h-auto py-4 text-base" asChild>
-              <a href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`} target="_blank" rel="noopener noreferrer">
-                <Navigation className="h-5 w-5 mr-2" aria-hidden="true" />
-                {t("cta.directions")}
-              </a>
-            </Button>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-8">
-            <div className="space-y-6">
-              <div className="flex gap-4">
+            {/* Visit us: all the details in one card */}
+            <div className="divide-y divide-border/70 rounded-2xl border border-primary/10 bg-card px-5 shadow-school-sm">
+              <div className="flex gap-4 py-4">
                 <MapPin className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
                 <div>
                   <h2 className="font-semibold text-primary">{t("contact.address")}</h2>
                   <p className="text-muted-foreground">{school.addressLines.join(", ")}</p>
                 </div>
               </div>
-              <div className="flex gap-4">
+              <div className="flex gap-4 py-4">
                 <Phone className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
                 <div>
                   <h2 className="font-semibold text-primary">{t("contact.phone")}</h2>
@@ -101,7 +96,7 @@ const Contact = () => {
                   </a>
                 </div>
               </div>
-              <div className="flex gap-4">
+              <div className="flex gap-4 py-4">
                 <Mail className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
                 <div>
                   <h2 className="font-semibold text-primary">{t("contact.email")}</h2>
@@ -110,7 +105,7 @@ const Contact = () => {
                   </a>
                 </div>
               </div>
-              <div className="flex gap-4">
+              <div className="flex gap-4 py-4">
                 <Clock className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
                 <div>
                   <h2 className="font-semibold text-primary">{t("contact.hours")}</h2>
@@ -121,7 +116,7 @@ const Contact = () => {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-primary/10 shadow-school-sm min-h-[260px] md:min-h-[320px]">
+            <div className="overflow-hidden rounded-2xl border border-primary/10 shadow-school-sm min-h-[260px] md:min-h-[320px]">
               <iframe
                 title={`Map showing ${school.name}`}
                 src={`https://maps.google.com/maps?q=${mapQuery}&z=15&output=embed`}

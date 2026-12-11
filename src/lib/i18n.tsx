@@ -95,6 +95,11 @@ const en = {
   "home.latestNotices": "Latest notices",
   "home.slideLabel": "Show photo {n}",
   "pages.openDocument": "Open document",
+  "pages.openPhoto": "Open photo {n}",
+  "notFound.title": "Page not found",
+  "notFound.text": "This page doesn’t exist. It may have been moved, or the link may be wrong.",
+  "notFound.home": "Go to the home page",
+  "cta.backToTop": "Back to top",
   "whatsapp.message": "Hello, I would like information about admission at Brilliant Oriental Senior Secondary School.",
 
   // Placeholders in {braces} are filled in from School details: {name}, {year}, {affiliationNo}, {session}.
@@ -161,6 +166,16 @@ const en = {
   "gallery.empty": "New photos will appear here soon.",
   "gallery.videosTitle": "Videos",
   "gallery.youtube": "Watch more on our YouTube channel",
+  "gallery.all": "All",
+  "gallery.cat.campus": "Campus",
+  "gallery.cat.academics": "Academics",
+  "gallery.cat.events": "Events",
+  "gallery.cat.sports": "Sports",
+  "gallery.cat.facilities": "Facilities",
+  "gallery.cat.celebrations": "Celebrations",
+  "gallery.filterLabel": "Show photos by category",
+  "gallery.openPhoto": "Open photo: {name}",
+  "notice.share": "Share on WhatsApp",
 
   "contact.badge": "Get In Touch",
   "contact.title": "Contact Us",
@@ -194,6 +209,7 @@ const en = {
   "contact.quick3Text": "CBSE curriculum and Class XI–XII streams.",
   "contact.quick3Cta": "See academics",
   "nav.disclosure": "Mandatory Disclosure",
+  "nav.breadcrumb": "You are here",
   "disclosure.title": "Mandatory Public Disclosure",
   "disclosure.intro": "Information published as required by the CBSE Affiliation Bye-Laws 2018 (Appendix IX).",
   "disclosure.generalTitle": "A: General information",
@@ -303,6 +319,11 @@ const hi: Dict = {
   "home.latestNotices": "ताज़ा सूचनाएं",
   "home.slideLabel": "फ़ोटो {n} दिखाएं",
   "pages.openDocument": "दस्तावेज़ खोलें",
+  "pages.openPhoto": "फ़ोटो {n} खोलें",
+  "notFound.title": "पेज नहीं मिला",
+  "notFound.text": "यह पेज मौजूद नहीं है। हो सकता है इसे हटा दिया गया हो या लिंक गलत हो।",
+  "notFound.home": "होम पेज पर जाएं",
+  "cta.backToTop": "ऊपर जाएं",
   "whatsapp.message": "नमस्ते, मुझे ब्रिलियंट ओरिएंटल सीनियर सेकेंडरी स्कूल में प्रवेश की जानकारी चाहिए।",
 
   "about.badge": "हमारे विद्यालय के बारे में",
@@ -368,6 +389,16 @@ const hi: Dict = {
   "gallery.empty": "नई तस्वीरें जल्द ही यहाँ दिखेंगी।",
   "gallery.videosTitle": "वीडियो",
   "gallery.youtube": "हमारे यूट्यूब चैनल पर और देखें",
+  "gallery.all": "सभी",
+  "gallery.cat.campus": "परिसर",
+  "gallery.cat.academics": "पढ़ाई",
+  "gallery.cat.events": "कार्यक्रम",
+  "gallery.cat.sports": "खेल",
+  "gallery.cat.facilities": "सुविधाएं",
+  "gallery.cat.celebrations": "उत्सव",
+  "gallery.filterLabel": "श्रेणी के अनुसार फ़ोटो देखें",
+  "gallery.openPhoto": "फ़ोटो खोलें: {name}",
+  "notice.share": "व्हाट्सऐप पर भेजें",
 
   "contact.badge": "संपर्क करें",
   "contact.title": "हमसे संपर्क करें",
@@ -401,6 +432,7 @@ const hi: Dict = {
   "contact.quick3Text": "सीबीएसई पाठ्यक्रम और कक्षा 11–12 के संकाय।",
   "contact.quick3Cta": "शिक्षा देखें",
   "nav.disclosure": "अनिवार्य प्रकटीकरण",
+  "nav.breadcrumb": "आप यहाँ हैं",
   "disclosure.title": "अनिवार्य सार्वजनिक प्रकटीकरण",
   "disclosure.intro": "सीबीएसई संबद्धता उपनियम 2018 (परिशिष्ट IX) के अनुसार प्रकाशित जानकारी।",
   "disclosure.generalTitle": "क: सामान्य जानकारी",
@@ -596,6 +628,7 @@ export const EDITABLE_TEXTS: EditableGroup[] = [
       { key: "events.noticeBoard", label: "Notices heading" },
       { key: "events.noNotices", label: "Shown when there are no notices", long: true },
       { key: "events.upcoming", label: "Events heading" },
+      { key: "notice.share", label: "“Share on WhatsApp” button on each notice" },
     ],
   },
   {
@@ -607,6 +640,15 @@ export const EDITABLE_TEXTS: EditableGroup[] = [
       { key: "gallery.empty", label: "Shown when there are no photos" },
       { key: "gallery.videosTitle", label: "Videos heading" },
       { key: "gallery.youtube", label: "YouTube button" },
+      { key: "gallery.all", label: "“All” photos button" },
+      { key: "gallery.cat.campus", label: "Category name: campus" },
+      { key: "gallery.cat.academics", label: "Category name: academics" },
+      { key: "gallery.cat.events", label: "Category name: events" },
+      { key: "gallery.cat.sports", label: "Category name: sports" },
+      { key: "gallery.cat.facilities", label: "Category name: facilities" },
+      { key: "gallery.cat.celebrations", label: "Category name: celebrations" },
+      { key: "gallery.filterLabel", label: "Category buttons, read aloud by screen readers" },
+      { key: "gallery.openPhoto", label: "Photo, read aloud by screen readers ({name} = caption)" },
     ],
   },
   {
@@ -714,6 +756,7 @@ export const EDITABLE_TEXTS: EditableGroup[] = [
       { key: "nav.gallery", label: "Gallery" },
       { key: "nav.contact", label: "Contact" },
       { key: "nav.disclosure", label: "Mandatory disclosure (footer and top bar)" },
+      { key: "nav.breadcrumb", label: "“You are here” trail at the top of pages (read by screen readers)" },
     ],
   },
   {
@@ -747,6 +790,11 @@ export const EDITABLE_TEXTS: EditableGroup[] = [
       { key: "footer.staffLogin", label: "Footer: staff login link" },
       { key: "footer.credit", label: "Footer: website developer credit" },
       { key: "pages.openDocument", label: "Pages you made: document button (when its text is empty)" },
+      { key: "notFound.title", label: "“Page not found”: heading" },
+      { key: "notFound.text", label: "“Page not found”: explanation", long: true },
+      { key: "notFound.home", label: "“Page not found”: button to the home page" },
+      { key: "cta.backToTop", label: "“Back to top” button on long pages" },
+      { key: "pages.openPhoto", label: "Pages you made: photo in a photo grid, read aloud by screen readers ({n} = number)" },
       { key: "whatsapp.message", label: "Message pre-filled when parents tap WhatsApp", long: true },
     ],
   },
@@ -779,6 +827,14 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    // Hindi uses the Mukta font, downloaded only the first time someone switches to Hindi.
+    if (lang === "hi" && !document.getElementById("font-hindi")) {
+      const link = document.createElement("link");
+      link.id = "font-hindi";
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&display=swap";
+      document.head.appendChild(link);
+    }
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {

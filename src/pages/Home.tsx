@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import StatsCounter from "@/components/StatsCounter";
 import Toppers from "@/components/Toppers";
 import Testimonials from "@/components/Testimonials";
-import { BookOpen, Users, GraduationCap } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, Users, GraduationCap, Quote } from "lucide-react";
 import HeroSlider from "@/components/home/HeroSlider";
 import QuickTiles from "@/components/home/QuickTiles";
 import LatestNotices from "@/components/home/LatestNotices";
@@ -13,6 +14,29 @@ import { cld, cldSrcSet } from "@/lib/cloudinary";
 import { useLanguage } from "@/lib/i18n";
 import { trackEvent } from "@/lib/analytics";
 import { usePageTitle } from "@/hooks/usePageTitle";
+
+/** Chairman's photo in a ring; shows his initials instead if the photo is missing or fails to load. */
+const ChairmanPhoto = ({ src, name }: { src: string; name: string }) => {
+  const [failed, setFailed] = useState(false);
+  const initials = name
+    .replace(/^(Mr|Mrs|Ms|Dr)\.?\s+/i, "")
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  return (
+    <div className="mx-auto h-36 w-36 overflow-hidden rounded-full p-1 ring-4 ring-secondary/60 md:h-48 md:w-48">
+      {src && !failed ? (
+        <img src={cld(src, 400)} alt={name} className="h-full w-full rounded-full object-cover" loading="lazy" onError={() => setFailed(true)} />
+      ) : (
+        <div aria-label={name} role="img" className="flex h-full w-full items-center justify-center rounded-full bg-gradient-primary text-4xl font-bold text-primary-foreground md:text-5xl">
+          {initials}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const Home = () => {
   const school = useSchool();
@@ -66,24 +90,24 @@ const Home = () => {
 
         <StatsCounter />
 
-        {/* Chairman's Message */}
+        {/* Chairman's Message, styled as a quote */}
         <section className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-2xl md:text-4xl font-bold text-primary mb-8 font-serif text-center">{t("home.chairmanTitle")}</h2>
-            <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 lg:gap-10 items-start">
-              <div className="w-[200px] h-[200px] sm:w-[240px] sm:h-[240px] lg:w-[280px] lg:h-[280px] mx-auto lg:mx-0 rounded-full overflow-hidden shadow-lg">
-                <img src={cld(school.chairman.photo, 600)} alt={school.chairman.name} className="w-full h-full object-cover" loading="lazy" />
+          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-primary/10 bg-card p-6 shadow-school-md md:p-10">
+            <Quote aria-hidden="true" className="pointer-events-none absolute -right-4 -top-4 h-32 w-32 rotate-180 text-primary/5 md:h-44 md:w-44" />
+            <h2 className="relative text-2xl md:text-4xl font-bold text-primary mb-6 md:mb-8 font-serif text-center lg:text-left">{t("home.chairmanTitle")}</h2>
+            <div className="relative grid grid-cols-1 items-start gap-6 lg:grid-cols-[220px_1fr] lg:gap-10">
+              <div className="text-center">
+                <ChairmanPhoto src={school.chairman.photo} name={school.chairman.name} />
+                <p className="mt-4 text-lg font-semibold text-primary">{school.chairman.name}</p>
+                <p className="text-sm text-muted-foreground">{t("home.chairmanRole")}</p>
               </div>
-              <div className="space-y-5">
-                <p className="text-muted-foreground leading-relaxed">{t("home.chairmanP1")}</p>
-                <p className="text-muted-foreground leading-relaxed">{t("home.chairmanP2")}</p>
-                <p className="text-muted-foreground leading-relaxed">{t("home.chairmanP3")}</p>
-                <div className="pt-2 text-center sm:text-right">
-                  <p className="text-lg font-semibold text-primary">{school.chairman.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {t("home.chairmanRole")}, {lang === "hi" ? school.nameHi : school.name}
-                  </p>
-                </div>
+              <div className="space-y-4 border-l-4 border-secondary pl-4 md:pl-6">
+                <p className="text-foreground/85 leading-relaxed">{t("home.chairmanP1")}</p>
+                <p className="text-foreground/85 leading-relaxed">{t("home.chairmanP2")}</p>
+                <p className="text-foreground/85 leading-relaxed">{t("home.chairmanP3")}</p>
+                <p className="pt-1 text-sm font-medium text-muted-foreground">
+                  — {school.chairman.name}, {t("home.chairmanRole")}, {lang === "hi" ? school.nameHi : school.name}
+                </p>
               </div>
             </div>
           </div>

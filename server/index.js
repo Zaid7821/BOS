@@ -443,6 +443,7 @@ const MAX_BLOCKS = 80;
 const BLOCK_NAMES = {
   heading: "Heading", paragraph: "Paragraph", image: "Photo", document: "Document",
   button: "Button", video: "YouTube video", table: "Table", notice: "Notice box",
+  list: "Bullet list", gallery: "Photo grid",
 };
 const isPageLink = (v) => /^https:\/\/\S+$/.test(v) || /^\/[\w\-./#?=&%]*$/.test(v);
 
@@ -483,6 +484,20 @@ const cleanBlocks = (raw) => {
         }
         blocks.push({ type: "video", url: s("url", 300) });
         break;
+      case "list": {
+        // One point per item; the Hindi list is optional and shown when visitors choose Hindi.
+        const items = (key) => (Array.isArray(b[key]) ? b[key] : []).slice(0, 50).map((x) => clean(x, 300)).filter(Boolean);
+        if (!items("items").length) return { error: `${name}: add at least one point.` };
+        blocks.push({ type: "list", items: items("items"), itemsHi: items("itemsHi") });
+        break;
+      }
+      case "gallery": {
+        const images = (Array.isArray(b.images) ? b.images : []).slice(0, 30).map((x) => clean(x, 500)).filter(Boolean);
+        if (!images.length) return { error: `${name}: add at least one photo.` };
+        if (images.some((u) => !isImageUrl(u))) return { error: `${name}: every photo must be uploaded or be a link starting with https://` };
+        blocks.push({ type: "gallery", images });
+        break;
+      }
       case "table": {
         const rows = (Array.isArray(b.rows) ? b.rows : [])
           .slice(0, 60)

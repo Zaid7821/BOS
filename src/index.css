@@ -145,3 +145,32 @@
     to { transform: scale(1.08); }
   }
 }
+
+/* Hindi: Mukta (loaded by LanguageProvider only when Hindi is chosen); falls back to the system font until it arrives */
+html[lang="hi"] body {
+  font-family: "Mukta", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Sections below the first screen fade up as they scroll into view (see useRevealOnScroll in Layout) */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.reveal-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Photos that are still loading fade in when they arrive (see useFadeInImages in Layout) */
+@media (prefers-reduced-motion: no-preference) {
+  .img-fade {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .img-fade.img-in {
+    opacity: 1;
+  }
+}

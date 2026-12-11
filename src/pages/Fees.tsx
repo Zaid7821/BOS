@@ -1,8 +1,8 @@
 import Layout from "@/components/Layout";
+import PageHeader from "@/components/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Bus, Phone } from "lucide-react";
+import { Bus, ChevronRight, MapPin, Phone } from "lucide-react";
 import SampleTag from "@/components/SampleTag";
 import { useSchool, useSiteContent } from "@/hooks/useSiteContent";
 import { useLanguage } from "@/lib/i18n";
@@ -35,13 +35,7 @@ const Fees = () => {
   return (
     <Layout>
       <div className="space-y-12 md:space-y-16">
-        <section className="bg-gradient-subtle py-10 md:py-16">
-          <div className="container mx-auto px-4 text-center">
-            <Badge variant="secondary" className="mb-6">{t("fees.badge", { session })}</Badge>
-            <h1 className="text-3xl md:text-5xl font-bold text-primary mb-4 md:mb-6">{t("fees.title")}</h1>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">{t("fees.intro")}</p>
-          </div>
-        </section>
+        <PageHeader badge={t("fees.badge", { session })} title={t("fees.title")} crumb={t("nav.fees")} intro={t("fees.intro")} />
 
         <section className="container mx-auto px-4">
           <h2 className="text-2xl md:text-3xl font-bold text-primary mb-6">{t("fees.structureTitle")}</h2>
@@ -108,7 +102,18 @@ const Fees = () => {
                     <span className="font-semibold">{r.monthlyFee} {t("fees.perMonth")}</span>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-muted-foreground">{r.stops.join(" → ")}</p>
+                    {/* Stops in order, as small chips */}
+                    <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
+                      {r.stops.map((stop, i) => (
+                        <li key={`${i}-${stop}`} className="flex items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-sm font-medium text-primary">
+                            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                            {stop}
+                          </span>
+                          {i < r.stops.length - 1 && <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
+                        </li>
+                      ))}
+                    </ol>
                   </CardContent>
                 </Card>
               ))}
