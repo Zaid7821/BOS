@@ -97,7 +97,8 @@ const Home = () => {
             <h2 className="relative text-2xl md:text-4xl font-bold text-primary mb-6 md:mb-8 font-serif text-center lg:text-left">{t("home.chairmanTitle")}</h2>
             <div className="relative grid grid-cols-1 items-start gap-6 lg:grid-cols-[220px_1fr] lg:gap-10">
               <div className="text-center">
-                <ChairmanPhoto src={school.chairman.photo} name={school.chairman.name} />
+                {/* key: a new photo link starts fresh, so an earlier failed link can't leave it stuck on the initials */}
+                <ChairmanPhoto key={school.chairman.photo} src={school.chairman.photo} name={school.chairman.name} />
                 <p className="mt-4 text-lg font-semibold text-primary">{school.chairman.name}</p>
                 <p className="text-sm text-muted-foreground">{t("home.chairmanRole")}</p>
               </div>
