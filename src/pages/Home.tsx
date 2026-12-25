@@ -9,6 +9,7 @@ import { BookOpen, Users, GraduationCap, Quote } from "lucide-react";
 import HeroSlider from "@/components/home/HeroSlider";
 import QuickTiles from "@/components/home/QuickTiles";
 import LatestNotices from "@/components/home/LatestNotices";
+import AdmissionCountdown from "@/components/home/AdmissionCountdown";
 import { useSchool } from "@/hooks/useSiteContent";
 import { cld, cldSrcSet } from "@/lib/cloudinary";
 import { useLanguage } from "@/lib/i18n";
@@ -58,6 +59,9 @@ const Home = () => {
           <HeroSlider />
           <QuickTiles />
         </div>
+
+        {/* Admission season only: switched on in Admin > Website content > Admissions banner */}
+        <AdmissionCountdown />
 
         <LatestNotices />
 

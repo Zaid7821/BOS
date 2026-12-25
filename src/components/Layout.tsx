@@ -9,6 +9,7 @@ import { pageTitle, usePublishedPages } from "@/hooks/useCustomPages";
 import { useLanguage, type TKey } from "@/lib/i18n";
 import { trackEvent } from "@/lib/analytics";
 import NoticeTicker from "./NoticeTicker";
+import AdmissionStrip from "./AdmissionStrip";
 import WhatsAppButton from "./WhatsAppButton";
 
 const navItems: { to: string; key: TKey }[] = [
@@ -221,6 +222,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       >
         Skip to content
       </a>
+
+      {/* "Admissions open" strip (admission season only). Above the sticky header, so it scrolls away. */}
+      <AdmissionStrip />
 
       {/* Header */}
       <header ref={headerRef} className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b border-border shadow-school-sm">

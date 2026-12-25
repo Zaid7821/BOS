@@ -8,7 +8,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { uploadImage } from "@/lib/upload";
-import { DEFAULT_LOGO, useSavedContent, useSchool, type SchoolDetails, type SiteContent } from "@/hooks/useSiteContent";
+import { DEFAULT_LOGO, useSavedContent, useSchool, type AdmissionBanner, type SchoolDetails, type SiteContent } from "@/hooks/useSiteContent";
+import { admissionBannerState, formatLastDate } from "@/hooks/useAdmissionBanner";
+import AdmissionStrip from "@/components/AdmissionStrip";
+import { Switch } from "@/components/ui/switch";
 import { DEFAULT_TEXTS, EDITABLE_PAGES, EDITABLE_TEXTS } from "@/lib/i18n";
 import { cld } from "@/lib/cloudinary";
 import {
@@ -41,7 +44,7 @@ const SAMPLE = "__sample";
 type FieldType = "text" | "textarea" | "list" | "image" | "document";
 type Field = { key: string; label: string; type?: FieldType; placeholder?: string; required?: boolean; hint?: string };
 type ListSection = {
-  key: Exclude<keyof SiteContent, "stats" | "branding" | "school" | "texts">;
+  key: Exclude<keyof SiteContent, "stats" | "branding" | "school" | "texts" | "admissionBanner">;
   group: string;
   title: string;
   hint: string;
@@ -882,9 +885,103 @@ const TextsEditor = ({ saved, token, onError }: { saved?: SiteContent["texts"]; 
   );
 };
 
+/** The next admission session, e.g. "2027–28" (from October onwards, admissions are for next year's session). */
+const nextSession = () => {
+  const now = new Date();
+  const start = now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear();
+  return `${start}–${String((start + 1) % 100).padStart(2, "0")}`;
+};
+
+const AdmissionBannerEditor = ({ saved, token, onError }: { saved?: AdmissionBanner; token: string; onError: (m: string) => void }) => {
+  const queryClient = useQueryClient();
+  const fromSaved = () => ({ enabled: Boolean(saved?.enabled), session: saved?.session ?? nextSession(), lastDate: saved?.lastDate ?? "" });
+  const [values, setValues] = useState(fromSaved);
+  const [status, setStatus] = useState("");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => setValues(fromSaved()), [saved]);
+
+  const set = (patch: Partial<ReturnType<typeof fromSaved>>) => {
+    setStatus("");
+    setValues((v) => ({ ...v, ...patch }));
+  };
+
+  // Today in India time, as YYYY-MM-DD
+  const today = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const expired = Boolean(values.lastDate) && values.lastDate < today;
+  // What the website would show with these settings (switched on for the preview).
+  const preview = admissionBannerState({ ...values, enabled: true }, Date.now());
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (values.enabled && expired) return onError("The last date has already passed. Pick a new last date, or switch the banner off.");
+    const value = { enabled: values.enabled, session: values.session.trim(), lastDate: values.lastDate };
+    const res = await api("/api/admin/content/admissionBanner", { method: "PUT", body: JSON.stringify({ value }) }, token);
+    if (!res.success) return onError(res.message ?? "Could not save.");
+    setStatus(values.enabled ? "Saved. The banner is now showing on the website." : "Saved. The banner is now hidden from the website.");
+    queryClient.invalidateQueries({ queryKey: ["site-content"] });
+  };
+
+  return (
+    <form onSubmit={save} className="space-y-6 max-w-2xl">
+      <p className="text-sm text-muted-foreground">
+        During admission season, show a strip at the top of every page and a countdown card on the home page. It hides itself
+        automatically after the last date.
+      </p>
+
+      <div className="flex items-center justify-between gap-4 rounded-lg border bg-background p-4">
+        <div>
+          <Label htmlFor="banner-on" className="text-base font-semibold">Show the banner on the website</Label>
+          <p className="text-sm text-muted-foreground">{values.enabled ? "On" : "Off"}{saved?.enabled !== values.enabled ? " (press Save to apply)" : ""}</p>
+        </div>
+        <Switch id="banner-on" checked={values.enabled} onCheckedChange={(enabled) => set({ enabled })} className="scale-125" />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="banner-session">Session</Label>
+        <Input id="banner-session" value={values.session} maxLength={20} placeholder="2027–28" onChange={(e) => set({ session: e.target.value })} />
+        <p className="text-xs text-muted-foreground">Shown as “Admissions open for {values.session.trim() || "…"}”. Leave empty to show just “Admissions open”.</p>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="banner-date">Last date to apply</Label>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input id="banner-date" type="date" value={values.lastDate} min={today} className="w-auto" onChange={(e) => set({ lastDate: e.target.value })} />
+          {values.lastDate && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => set({ lastDate: "" })}>No last date</Button>
+          )}
+        </div>
+        <p className={`text-xs ${expired ? "font-medium text-destructive" : "text-muted-foreground"}`}>
+          {expired
+            ? "This date has already passed, so the banner would not show."
+            : values.lastDate
+            ? `The countdown runs until the end of ${formatLastDate(values.lastDate, "en")}, then the banner hides itself.`
+            : "Without a last date, the banner shows without a countdown until you switch it off."}
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Preview: strip at the top of every page</p>
+        <div className="overflow-hidden rounded-lg border">
+          <AdmissionStrip preview={preview} />
+        </div>
+        <p className="text-xs text-muted-foreground">
+          The home page also shows a bigger card with a live countdown. To change the wording (English and Hindi), open Page text →
+          Admissions banner.
+        </p>
+      </div>
+
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t bg-muted/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+        <Button type="submit">Save changes</Button>
+        {status && <span role="status" className="text-sm font-medium text-green-700">{status}</span>}
+      </div>
+    </form>
+  );
+};
+
 // Editors that are not simple lists, shown at the top of the menu.
 const SPECIAL = [
   { key: "school", title: "School details", hint: "School name, affiliation number, phone, WhatsApp, email, address, office hours, social links, chairman, pictures, prospectus and history." },
+  { key: "admissionBanner", title: "Admissions banner", hint: "“Admissions open” strip and countdown, for admission season." },
   { key: "texts", title: "Page text (English & Hindi)", hint: "Every heading, paragraph, menu label and button on the website, page by page." },
   { key: "logo", title: "School logo", hint: "" },
   { key: "stats", title: "Home page numbers", hint: "" },
@@ -960,6 +1057,8 @@ const ContentEditor = ({ token, onError, allowedKeys }: ContentEditorProps) => {
             <SchoolEditor saved={saved.school} token={token} onError={onError} />
           ) : active === "texts" ? (
             <TextsEditor saved={saved.texts} token={token} onError={onError} />
+          ) : active === "admissionBanner" ? (
+            <AdmissionBannerEditor saved={saved.admissionBanner} token={token} onError={onError} />
           ) : active === "logo" ? (
             <LogoEditor saved={saved.branding} token={token} onError={onError} />
           ) : (

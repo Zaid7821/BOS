@@ -30,6 +30,8 @@ const CONTENT_KEYS = [
   "disclosureGeneral", "disclosureDocuments", "disclosureAcademics", "disclosureResults", "disclosureStaff", "disclosureInfrastructure",
   // Home page photo slider
   "heroSlides",
+  // "Admissions open" banner with a countdown (switched on in admission season)
+  "admissionBanner",
 ];
 const ENQUIRY_STATUSES = ["new", "contacted", "admitted", "closed"];
 
@@ -132,7 +134,7 @@ const CONTENT_LABELS = {
   disclosureGeneral: "CBSE disclosure: general information", disclosureDocuments: "CBSE disclosure: documents",
   disclosureAcademics: "CBSE disclosure: academic documents", disclosureResults: "CBSE disclosure: board results",
   disclosureStaff: "CBSE disclosure: teaching staff", disclosureInfrastructure: "CBSE disclosure: infrastructure",
-  heroSlides: "Home slider photos",
+  heroSlides: "Home slider photos", admissionBanner: "Admissions banner",
 };
 
 const scrypt = (password, salt) =>
@@ -876,7 +878,7 @@ const canEditContent = (req, res, next) => {
 
 app.put("/api/admin/content/:key", requireAdmin, canEditContent, async (req, res) => {
   const { key } = req.params;
-  const { value } = req.body;
+  let { value } = req.body;
   if (value === null || typeof value !== "object") {
     return res.status(400).json({ success: false, message: "Nothing to save." });
   }
@@ -895,6 +897,17 @@ app.put("/api/admin/content/:key", requireAdmin, canEditContent, async (req, res
     if (value.some((s) => !isImageUrl(clean(s?.image, 500)))) {
       return res.status(400).json({ success: false, message: "Every slider photo must be uploaded or be a link starting with https://" });
     }
+  }
+  if (key === "admissionBanner") {
+    // Keep only the known fields, cleaned. lastDate is optional but must be a real YYYY-MM-DD date.
+    const lastDate = clean(value.lastDate, 10);
+    // (round trip catches dates like 2027-02-30, which JavaScript would quietly turn into 2 March)
+    const parsed = Date.parse(`${lastDate}T00:00:00Z`);
+    const realDate = /^\d{4}-\d{2}-\d{2}$/.test(lastDate) && !Number.isNaN(parsed) && new Date(parsed).toISOString().slice(0, 10) === lastDate;
+    if (lastDate && !realDate) {
+      return res.status(400).json({ success: false, message: "Please pick a valid last date." });
+    }
+    value = { enabled: value.enabled === true, session: clean(value.session, 20), lastDate };
   }
   if (key === "disclosureDocuments" || key === "disclosureAcademics") {
     // Document links end up in href attributes: allow only real web links.
