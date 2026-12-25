@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import schoolLogo from "@/assets/school-logo.jpg";
 import {
   admissionDocuments,
   admissionSteps,
@@ -108,7 +107,8 @@ export type SiteContent = {
 };
 
 /** The logo bundled with the site, used until an admin uploads a new one. */
-export const DEFAULT_LOGO = schoolLogo;
+// The current logo, so the old one can never flash while the server is slow or asleep.
+export const DEFAULT_LOGO = SCHOOL.logoUrl;
 export const DEFAULT_HERO = "/images/bos-hero.jpg";
 export const DEFAULT_PROSPECTUS = "/admission-info.pdf";
 
@@ -150,14 +150,19 @@ const useRawContent = () =>
     queryKey: ["site-content"],
     queryFn: async () => {
       const res = await api<SiteContent>("/api/content");
-      const data = res.success && res.data ? res.data : {};
-      // Only remember a successful answer; a failed request shouldn't wipe the saved copy.
-      if (res.success) cacheContent(data);
+      // A failed request (e.g. the server waking up) is an error, so it is retried a few times
+      // instead of quietly settling on the built-in content until the visitor reloads.
+      if (!res.success) throw new Error(res.message ?? "Could not load the website content.");
+      const data = res.data ?? {};
+      cacheContent(data);
       return data;
     },
     // Shown while the real request runs; the fresh answer replaces it.
     placeholderData: readCachedContent,
     staleTime: 5 * ONE_MINUTE,
+    // Up to 4 tries, waiting 2, 4 then 8 seconds: covers a sleeping server waking up.
+    retry: 3,
+    retryDelay: (attempt) => Math.min(2000 * 2 ** attempt, 8000),
   });
 
 /** Raw saved values for the admin editor (undefined = never saved). */
@@ -206,8 +211,9 @@ export const useSiteContent = () => {
   // isPending = first visit, nothing remembered yet and the server hasn't answered.
   const { data = {}, isPending } = useRawContent();
 
-  // Show nothing rather than the bundled logo, which may be the old one.
-  const logo = data.branding?.logo || (isPending ? "" : DEFAULT_LOGO);
+  // The built-in logo is the current one, so show it straight away while the server answers.
+  // (If the logo is changed in the admin panel later, update SCHOOL.logoUrl in site.ts too.)
+  const logo = data.branding?.logo || DEFAULT_LOGO;
 
   const founded = /^\d{4}$/.test(data.school?.founded?.trim() ?? "") ? Number(data.school?.founded) : null;
   const years = founded ? new Date().getFullYear() - founded : yearsRunning();

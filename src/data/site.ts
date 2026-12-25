@@ -25,7 +25,8 @@ export const SCHOOL = {
   addressLines: ["Pakka Talab", "Fatehpur, Uttar Pradesh 212601", "India"],
   addressShort: "Pakka Talab, Fatehpur, UP",
   mapQuery: "Brilliant Oriental School, Pakka Talab, Fatehpur, Uttar Pradesh",
-  logoUrl: "https://res.cloudinary.com/djfhmzjuz/image/upload/v1757606989/school-logo_bbjw4m.jpg",
+  // Current logo (the "BOSS" one, uploaded in the admin panel). Shown until the server answers.
+  logoUrl: "https://res.cloudinary.com/djfhmzjuz/image/upload/v1798007054/bos-website/p52wzfvdlbzn3z3zbhsd.png",
   officeHours: ["Monday to Saturday: 8:00 AM – 2:00 PM", "Sunday: Closed"],
   social: {
     facebook: "https://www.facebook.com/bosfatehpur/",
@@ -34,8 +35,8 @@ export const SCHOOL = {
   },
   chairman: {
     name: "Mr. Wasif Husain",
-    // TODO: upload this photo to Cloudinary and replace the URL (it currently loads from the old WordPress site)
-    photo: "https://bosfatehpur.in/wp-content/uploads/2024/06/sq1.png",
+    // The photo uploaded in the admin panel; shown until the server answers (the old WordPress link no longer exists).
+    photo: "https://res.cloudinary.com/djfhmzjuz/image/upload/v1794833926/bos-website/dbjuhdu2qjcb6iuomp6y.webp",
   },
 };
 
