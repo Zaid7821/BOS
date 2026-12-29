@@ -18,11 +18,19 @@ const { Pool } = pg;
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : false,
+  // Hosted Postgres (Neon) closes connections that sit unused, and sleeps when nobody uses it.
+  // Close our own unused connections first, keep open ones alive, and give a waking database time to answer.
+  idleTimeoutMillis: 30 * 1000,
+  keepAlive: true,
+  connectionTimeoutMillis: 15 * 1000,
+  max: 10,
 });
 
+// A connection the database closed while it sat unused. pg has already removed it from the pool and
+// the next request simply opens a new one, so log it and carry on. (This used to stop the whole
+// server, which is what Render's "Exited with status 1" emails were about.)
 pool.on("error", (err) => {
-  console.error("Unexpected error on idle database client", err);
-  process.exit(1);
+  console.warn(`Database connection dropped while unused (${err.code || err.message}); a new one will be opened when needed.`);
 });
 
 export default pool;
