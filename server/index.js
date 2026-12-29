@@ -1004,13 +1004,47 @@ app.use((err, req, res, next) => {
 });
 
 // ---------- Start ----------
-initDb()
+// A promise error nobody caught: log it instead of letting Node stop the whole server.
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise error (server keeps running):", reason);
+});
+
+// The database may be asleep (Neon) or briefly unreachable while the server starts: try a few times
+// before giving up, instead of exiting on the first failure.
+const startDb = async (attempts = 5) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await initDb();
+    } catch (err) {
+      if (attempt >= attempts) throw err;
+      const wait = attempt * 3;
+      console.warn(`Database not ready (attempt ${attempt} of ${attempts}: ${err.code || err.message}). Trying again in ${wait} s…`);
+      await new Promise((r) => setTimeout(r, wait * 1000));
+    }
+  }
+};
+
+let server;
+startDb()
   .then(() => {
     console.log("Database ready (contact_messages, admission_enquiries, notices, gallery_photos, site_content, admin_users, activity_log, custom_pages).");
     if (!cloudinaryReady) console.log("Cloudinary keys not set: admins can add gallery photos by link only.");
-    app.listen(PORT, () => console.log(`Backend server running on port ${PORT}`));
+    server = app.listen(PORT, () => console.log(`Backend server running on port ${PORT}`));
   })
   .catch((err) => {
     console.error("CRITICAL: Could not connect to the database or create tables.", err.message);
     process.exit(1);
   });
+
+// Render sends SIGTERM before a redeploy or restart: finish requests in progress, close the database
+// connections, then exit (forced after 10 s so a stuck request can't hold up the deploy).
+const shutdown = (signal) => {
+  console.log(`${signal} received: shutting down.`);
+  setTimeout(() => process.exit(0), 10 * 1000).unref();
+  (server ? new Promise((r) => server.close(r)) : Promise.resolve())
+    .then(() => pool.end())
+    .catch((err) => console.error("Error while shutting down:", err.message))
+    .finally(() => process.exit(0));
+};
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
